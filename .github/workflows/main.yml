@@ -69,11 +69,11 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-
+  
       - name: Log in to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
-
+  
       - name: Tag and Push Docker image to ECR
         env:
           ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com
@@ -82,3 +82,10 @@ jobs:
           docker pull ${{ secrets.DOCKERHUB_USERNAME }}/nodejs-demo-app:latest
           docker tag ${{ secrets.DOCKERHUB_USERNAME }}/nodejs-demo-app:latest $ECR_REGISTRY/$ECR_REPOSITORY:latest
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+  
+      - name: Run Docker container from ECR image (for testing/deployment)
+        env:
+          ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com
+          ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+        run: |
+          docker run -d -p 3030:3030 $ECR_REGISTRY/$ECR_REPOSITORY:latest
